@@ -48,6 +48,8 @@ return {
         },
         keys = {
           prompt = { "<c-p>", "prompt" }, -- insert prompt or context
+          -- Backspace can arrive as <C-h> and move focus to the left window.
+          nav_left = false,
           -- Ghostty's custom mapping sends `\n` for Shift-Enter.
           -- Neovim treats `\n` as <C-j>, which Sidekick maps to `nav_down`.
           -- This triggers unintended downward window navigation instead of inserting a newline.
