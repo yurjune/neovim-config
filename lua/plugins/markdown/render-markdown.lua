@@ -13,6 +13,13 @@ return {
       enabled = true,
       debounce = 20, -- reduce debounce ms for proper render on fast current line move
       render_modes = { "n", "c", "t", "i", "v", "V" },
+      win_options = {
+        conceallevel = {
+          default = vim.o.conceallevel,
+          -- Keep the Markdown ftplugin's text visibility while rendering.
+          rendered = 0,
+        },
+      },
       -- Hide eligible render-markdown decorations on the cursor line.
       anti_conceal = {
         enabled = true,
@@ -23,13 +30,6 @@ return {
       completions = {
         lsp = {
           enabled = true,
-        },
-      },
-      win_options = {
-        conceallevel = {
-          default = vim.o.conceallevel,
-          -- Keep the Markdown ftplugin's text visibility while rendering.
-          rendered = 0,
         },
       },
       sign = {
