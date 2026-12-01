@@ -9,8 +9,10 @@ The split width comes from [`ui.layout`](../../ui/layout.lua). Opening or closin
 the other windows on the next event loop. This must remain scheduled because Sidekick sets its fixed width after opening
 the split.
 
-Claude and Codex disable their alternate screens so their output remains in tmux scrollback. `nav_down` is disabled
-because Ghostty sends Shift-Enter as `\n`, which Neovim interprets as `<C-j>`.
+Claude and Codex disable their alternate screens so their output remains in tmux scrollback. Claude's variable is set
+through `env` in `cmd`, not the tool's `env` option: Sidekick also adds that option to the tmux client's environment,
+and a tmux server started by that client copies it into the global environment of every later session. `nav_down` is
+disabled because Ghostty sends Shift-Enter as `\n`, which Neovim interprets as `<C-j>`.
 
 ## Cross-module contracts
 

@@ -20,11 +20,15 @@ return {
       watch = true, -- notify Neovim of file changes done by AI CLI tools
       tools = {
         claude = {
-          cmd = { "claude", "--dangerously-skip-permissions" },
-          env = {
+          cmd = {
+            -- `env` 옵션은 tmux 클라이언트 프로세스 환경에도 들어가 tmux 서버 전역 환경으로 새므로,
+            -- claude 프로세스에만 적용되도록 cmd에서 설정한다.
+            "env",
             -- Neovim Normal 모드에서 Claude 대화 기록을 탐색할 수 있도록
             -- alternate screen을 비활성화해 출력을 tmux scrollback에 남긴다.
-            CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN = "1",
+            "CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN=1",
+            "claude",
+            "--dangerously-skip-permissions",
           },
         },
         codex = {
