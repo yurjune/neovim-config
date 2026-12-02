@@ -26,7 +26,7 @@ return {
     cmp.setup({
       -- register completions sources (order matters - higher priority first)
       -- :CmpStatus to debug
-      sources = vim.g.leetcode and {} or cmp.config.sources({
+      sources = cmp.config.sources({
         { name = "nvim_lsp" }, -- from cmp-nvim-lsp
         { name = "buffer" }, -- from cmp-buffer
         { name = "luasnip" }, -- from cmp_luasnip

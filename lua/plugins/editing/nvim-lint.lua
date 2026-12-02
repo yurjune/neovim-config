@@ -3,9 +3,6 @@ return {
   "mfussenegger/nvim-lint",
   enabled = true,
   event = { "BufReadPre", "BufNewFile" },
-  cond = function()
-    return not vim.g.leetcode
-  end,
   config = function()
     local lint = require("lint")
 

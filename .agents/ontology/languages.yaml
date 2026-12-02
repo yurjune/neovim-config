@@ -54,11 +54,6 @@ constraints:
       The pattern is irregular and nothing in an id predicts its package. Copy the name from mason.lua; the ids that
       differ are the ALIASES table in scripts/check-wiring.py.
 
-  - rule: The `leet` startup argument takes most of this wiring out.
-    note: >
-      It sets vim.g.leetcode, which drops conform, nvim-lint, supermaven and cmp's sources entirely. A new tool that
-      should not run during problem solving has to check the flag itself - lua/plugins/etc/leetcode.md has the contract.
-
 provisioning:
   default: mason
   outside: [rustup, brew, npm]

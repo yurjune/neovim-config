@@ -65,7 +65,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
     -- Its toggle is gone with it: <leader>ic now toggles Supermaven, so re-add one here
     -- when switching back.
     local disabled = true
-    if not support_inline or vim.g.leetcode or disabled then
+    if not support_inline or disabled then
       return
     end
 

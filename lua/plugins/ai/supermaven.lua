@@ -3,9 +3,6 @@ return {
   "supermaven-inc/supermaven-nvim",
   enabled = true,
   event = "InsertEnter",
-  cond = function()
-    return not vim.g.leetcode
-  end,
   config = function()
     local sp = require("supermaven-nvim")
     local api = require("supermaven-nvim.api")
