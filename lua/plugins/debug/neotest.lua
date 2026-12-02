@@ -68,8 +68,8 @@ return {
     },
     {
       "<leader>tt",
-      "<cmd>lua require('neotest').summary.open()<cr>",
-      desc = "Display summary",
+      "<cmd>lua require('neotest').summary.toggle()<cr>",
+      desc = "Toggle summary",
       ft = test_filetypes,
     },
     {
@@ -80,8 +80,8 @@ return {
     },
     {
       "<leader>top",
-      "<cmd>lua require('neotest').output_panel.open()<cr>",
-      desc = "Display output panel",
+      "<cmd>lua require('neotest').output_panel.toggle()<cr>",
+      desc = "Toggle output panel",
       ft = test_filetypes,
     },
     {
