@@ -26,25 +26,37 @@ return {
   keys = {
     {
       "<leader>tr",
-      "<cmd>lua require('neotest').run.run()<cr>",
+      function()
+        vim.notify("Running nearest test", vim.log.levels.INFO, { title = "neotest" })
+        require("neotest").run.run()
+      end,
       desc = "Run nearest test",
       ft = test_filetypes,
     },
     {
       "<leader>tf",
-      "<cmd>lua require('neotest').run.run(vim.fn.expand('%'))<cr>",
+      function()
+        vim.notify("Running all tests in file", vim.log.levels.INFO, { title = "neotest" })
+        require("neotest").run.run(vim.fn.expand("%"))
+      end,
       desc = "Run all tests in file",
       ft = test_filetypes,
     },
     {
       "<leader>tl",
-      "<cmd>lua require('neotest').run.run_last()<cr>",
+      function()
+        vim.notify("Running last test", vim.log.levels.INFO, { title = "neotest" })
+        require("neotest").run.run_last()
+      end,
       desc = "Run last test",
       ft = test_filetypes,
     },
     {
       "<leader>ta",
-      "<cmd>lua require('neotest').run.run(vim.fn.getcwd())<cr>",
+      function()
+        vim.notify("Running all tests in project", vim.log.levels.INFO, { title = "neotest" })
+        require("neotest").run.run(vim.fn.getcwd())
+      end,
       desc = "Run all tests in project",
       ft = test_filetypes,
     },
