@@ -17,6 +17,20 @@ return {
         return get_handler(event, ...)
       end
     end
+
+    -- Noice drops a msg_show identical to the last one until Neovim sends msg_clear,
+    -- which never comes for prompts like orgmode's agenda menu. Once that message's
+    -- notification has closed, forget it so the same message can show again.
+    local msg = require("noice.ui.msg")
+    local state = require("noice.ui.state")
+    local on_show = msg.on_show
+    msg.on_show = function(...)
+      if msg.last and not msg.last.opts.notify_id then
+        state.clear("msg_show")
+      end
+      return on_show(...)
+    end
+
     require("noice").setup(opts)
   end,
   opts = {
