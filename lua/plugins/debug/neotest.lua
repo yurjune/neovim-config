@@ -90,29 +90,5 @@ return {
       desc = "Clear output",
       ft = test_filetypes,
     },
-    {
-      "<leader>tmr",
-      "<cmd>lua require('neotest').summary.run_marked()<cr>",
-      desc = "Run marked tests",
-      ft = "neotest-summary",
-    },
-    {
-      "<leader>tmc",
-      "<cmd>lua require('neotest').summary.clear_marked()<cr>",
-      desc = "Clear marked tests",
-      ft = "neotest-summary",
-    },
-    {
-      "<leader>tw",
-      "<cmd>lua require('neotest').watch.watch()<cr>",
-      desc = "Start watching tests",
-      ft = test_filetypes,
-    },
-    {
-      "<leader>twc",
-      "<cmd>lua require('neotest').watch.stop()<cr>",
-      desc = "Stop watching tests",
-      ft = test_filetypes,
-    },
   },
 }
