@@ -7,6 +7,18 @@ return {
     "rcarriga/nvim-notify",
   },
   priority = 900,
+  config = function(_, opts)
+    local ui = require("noice.ui")
+    local get_handler = ui.get_handler
+    ui.get_handler = function(event, ...)
+      -- Our :R calls :restart, which emits a "restart" UI event for the TUI.
+      -- Noice expects an underscore in event names and errors on this event.
+      if event ~= "restart" then
+        return get_handler(event, ...)
+      end
+    end
+    require("noice").setup(opts)
+  end,
   opts = {
     cmdline = {
       enabled = true,
