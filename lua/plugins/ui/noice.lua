@@ -1,4 +1,32 @@
 -- A plugin that replaces the UI for messages, cmdline and the popupmenu.
+
+-- :restart emits a "restart" UI event, which Noice fails on: it finds handlers by
+-- splitting event names at "_" (msg_show -> msg, show), and "restart" has none.
+local function ignore_restart_ui_event()
+  local ui = require("noice.ui")
+  local get_handler = ui.get_handler
+  ui.get_handler = function(event, ...)
+    if event ~= "restart" then
+      return get_handler(event, ...)
+    end
+  end
+end
+
+-- Noice drops a Vim message (msg_show, not vim.notify) identical to the last one
+-- until Neovim sends msg_clear, so repeating it shows nothing. Forget the last
+-- message once its notification closes, which Noice marks by clearing notify_id.
+local function show_repeated_message_after_close()
+  local msg = require("noice.ui.msg")
+  local state = require("noice.ui.state")
+  local on_show = msg.on_show
+  msg.on_show = function(...)
+    if msg.last and not msg.last.opts.notify_id then
+      state.clear("msg_show")
+    end
+    return on_show(...)
+  end
+end
+
 return {
   "folke/noice.nvim",
   enabled = true,
@@ -8,28 +36,9 @@ return {
   },
   priority = 900,
   config = function(_, opts)
-    local ui = require("noice.ui")
-    local get_handler = ui.get_handler
-    ui.get_handler = function(event, ...)
-      -- Our :R calls :restart, which emits a "restart" UI event for the TUI.
-      -- Noice expects an underscore in event names and errors on this event.
-      if event ~= "restart" then
-        return get_handler(event, ...)
-      end
-    end
+    ignore_restart_ui_event()
 
-    -- Noice drops a msg_show identical to the last one until Neovim sends msg_clear,
-    -- which never comes for prompts like orgmode's agenda menu. Once that message's
-    -- notification has closed, forget it so the same message can show again.
-    local msg = require("noice.ui.msg")
-    local state = require("noice.ui.state")
-    local on_show = msg.on_show
-    msg.on_show = function(...)
-      if msg.last and not msg.last.opts.notify_id then
-        state.clear("msg_show")
-      end
-      return on_show(...)
-    end
+    show_repeated_message_after_close()
 
     require("noice").setup(opts)
   end,
