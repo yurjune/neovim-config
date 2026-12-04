@@ -28,7 +28,7 @@ return {
         on_close = require("etc.switch-input-source").switch_to_english,
         preview = {
           default = "bat", -- use bat instead of neovim buffer
-          horizontal = "right:40%",
+          horizontal = "right:50%",
         },
       },
       previewers = {
