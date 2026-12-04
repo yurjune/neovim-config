@@ -29,6 +29,7 @@ return {
         preview = {
           default = "bat", -- use bat instead of neovim buffer
           horizontal = "right:50%",
+          vertical = "down:60%",
         },
       },
       previewers = {
