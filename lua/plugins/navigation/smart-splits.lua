@@ -3,6 +3,7 @@ return {
   "mrjones2014/smart-splits.nvim",
   lazy = false,
   dependencies = {
+    "adriankarlen/smart-splits-backend-herdr",
     "smart-splits-nvim/backend-tmux",
   },
   config = function()
@@ -10,8 +11,8 @@ return {
 
     ss.setup({
       mux = {
-        backend = "smart-splits-backend-tmux",
-        warn_if_unusable = false, -- Neovim also runs outside tmux, where no backend is available.
+        backend = { "smart-splits-backend-herdr", "smart-splits-backend-tmux" },
+        warn_if_unusable = false, -- Neovim also runs directly in a terminal.
       },
       move = {
         at_edge = "wrap", -- 'wrap', 'stop', 'split'
