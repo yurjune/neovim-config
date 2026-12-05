@@ -2,27 +2,27 @@
 -- The layout is selected by the number of available columns.
 local layouts = {
   compact = {
-    sidebar = { 12, 24, 36, 48, 60, 72 },
-    sidekick = 55,
+    sidebar = { 14, 28, 42, 56 },
+    sidekick = 48,
     toggleterm = {
-      width = 160,
-      height = 45,
+      width = 150,
+      height = 30,
     },
   },
   medium = {
-    sidebar = { 20, 40, 60, 80, 100, 120 },
-    sidekick = 62,
+    sidebar = { 17, 34, 51, 68 },
+    sidekick = 52,
     toggleterm = {
       width = 170,
-      height = 45,
+      height = 32,
     },
   },
   wide = {
-    sidebar = { 20, 40, 60, 80, 100, 120 },
+    sidebar = { 20, 40, 60, 80 },
     sidekick = 70,
     toggleterm = {
       width = 180,
-      height = 45,
+      height = 36,
     },
   },
 }
@@ -31,9 +31,9 @@ local layouts = {
 local columns = vim.o.columns
 local name
 
-if columns < 200 then
+if columns <= 200 then
   name = "compact"
-elseif columns <= 280 then
+elseif columns <= 230 then
   name = "medium"
 else
   name = "wide"

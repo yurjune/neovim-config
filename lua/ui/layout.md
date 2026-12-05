@@ -10,9 +10,9 @@
 
 | Layout  | Column count |
 | ------- | ------------ |
-| compact | Below `200`  |
-| medium  | `200 ~ 280`  |
-| wide    | Above `280`  |
+| compact | Up to `200`  |
+| medium  | `200 ~ 230`  |
+| wide    | Above `230`  |
 
 ## Conditions
 
