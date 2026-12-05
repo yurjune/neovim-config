@@ -130,7 +130,7 @@ return {
       },
       file_panel = {
         win_config = function()
-          return { position = "left", width = layout.sidebar[2] }
+          return { position = "left", width = layout.sidebar_width() }
         end,
       },
       file_history_panel = {

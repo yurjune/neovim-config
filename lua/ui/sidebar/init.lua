@@ -16,7 +16,6 @@ local SIDEBAR_NAME = {
 }
 local tree_options = files.default_options
 
-vim.g.SidebarWidth = vim.g.SidebarWidth or layout.sidebar[2]
 vim.g.SidebarMode = vim.g.SidebarMode or SIDEBAR_MODE.blank
 vim.g.SidebarOpen = vim.g.SidebarOpen == nil and 1 or vim.g.SidebarOpen
 
@@ -63,7 +62,7 @@ end
 local function open_window()
   vim.g.SidebarOpen = 1
 
-  local width = vim.g.SidebarWidth
+  local width = layout.sidebar_width()
 
   local existing = find_window()
   if existing then
@@ -154,7 +153,7 @@ function M.toggle()
 end
 
 local function set_width(width)
-  vim.g.SidebarWidth = width
+  layout.set_sidebar_width(width)
 
   local sidebar = find_window()
   if sidebar then

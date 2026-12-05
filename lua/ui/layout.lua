@@ -40,6 +40,15 @@ end
 local name = layout_name(vim.o.columns)
 -- Consumers keep this table across layout changes.
 local selected_layout = vim.deepcopy(layouts[name])
+vim.g.SidebarWidth = vim.g.SidebarWidth or selected_layout.sidebar[2]
+
+function selected_layout.sidebar_width()
+  return vim.g.SidebarWidth
+end
+
+function selected_layout.set_sidebar_width(width)
+  vim.g.SidebarWidth = width
+end
 
 local function ghostty_font_size()
   -- show-config reads the config file, so window zoom is not reflected.
@@ -69,7 +78,7 @@ vim.api.nvim_create_autocmd("User", {
 
     table.insert(lines, ("layout: %s"):format(name))
     table.insert(lines, "--------------------")
-    vim.list_extend(lines, layout_size_lines(selected_layout, vim.g.SidebarWidth))
+    vim.list_extend(lines, layout_size_lines(selected_layout, selected_layout.sidebar_width()))
     vim.notify(table.concat(lines, "\n"), vim.log.levels.INFO, { title = "Layout Info" })
   end,
 })
@@ -79,10 +88,11 @@ vim.api.nvim_create_user_command("LayoutInfo", function()
 end, { desc = "Show the current columns and layout" })
 
 local function resize_layout_splits()
+  local sidebar_width = selected_layout.sidebar_width()
   local widths = {
-    sidebar = vim.g.SidebarWidth,
+    sidebar = sidebar_width,
     [vim.g.sidekick_buf_filetype] = selected_layout.sidekick,
-    DiffviewFiles = selected_layout.sidebar[2],
+    DiffviewFiles = sidebar_width,
   }
   for _, win in ipairs(vim.api.nvim_list_wins()) do
     local width = widths[vim.bo[vim.api.nvim_win_get_buf(win)].filetype]
@@ -93,13 +103,13 @@ local function resize_layout_splits()
 end
 
 vim.api.nvim_create_user_command("LayoutApply", function()
-  local sidebar_index = vim.fn.index(selected_layout.sidebar, vim.g.SidebarWidth) + 1
+  local sidebar_index = vim.fn.index(selected_layout.sidebar, selected_layout.sidebar_width()) + 1
   name = layout_name(vim.o.columns)
   for key, value in pairs(layouts[name]) do
     selected_layout[key] = value
   end
   if sidebar_index > 0 then
-    vim.g.SidebarWidth = selected_layout.sidebar[sidebar_index]
+    selected_layout.set_sidebar_width(selected_layout.sidebar[sidebar_index])
   end
 
   resize_layout_splits()
