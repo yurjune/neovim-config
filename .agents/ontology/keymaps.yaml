@@ -14,7 +14,6 @@ reserved:
       wrong, only inert; offer a reachable key rather than deleting it.
     fallout: >
       nvim-cmp's <C-j>/<C-k> still work, but through the <Down>/<Up> that cmp.mapping.preset.insert() also binds.
-      supermaven's accept_word = "<C-j>" has no such fallback and never fires.
 
   - keys: ["<C-1>", "<C-2>", "<C-3>"]
     layer: os

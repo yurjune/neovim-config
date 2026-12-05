@@ -61,9 +61,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
   callback = function(ev)
     local client = vim.lsp.get_client_by_id(ev.data.client_id)
     local support_inline = client and client.server_capabilities.inlineCompletionProvider
-    -- Supermaven handles inline completion for now; keep this path ready to switch back.
-    -- Its toggle is gone with it: <leader>ic now toggles Supermaven, so re-add one here
-    -- when switching back.
     local disabled = true
     if not support_inline or disabled then
       return
