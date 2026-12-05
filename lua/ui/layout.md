@@ -4,7 +4,8 @@
 
 - Record the conditions and observed column counts used to choose the layout ranges in [layout.lua](layout.lua).
 - Measure the column count with `vim.o.columns`
-- `:LayoutInfo` displays that value alongside the selected layout.
+- `:LayoutInfo` shows the column count, selected layout, configured Sidekick width, and configured ToggleTerm dimensions.
+  When the saved sidebar width matches a preset in that layout, it also shows that width.
 
 ## Layout ranges
 

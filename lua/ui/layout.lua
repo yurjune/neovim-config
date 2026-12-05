@@ -39,6 +39,8 @@ else
   name = "wide"
 end
 
+local layout = layouts[name]
+
 vim.api.nvim_create_autocmd("User", {
   pattern = "LayoutInfo",
   desc = "Show the current columns and layout",
@@ -52,6 +54,13 @@ vim.api.nvim_create_autocmd("User", {
       table.insert(lines, ("font-size: %s"):format(font_size or "unknown"))
     end
     table.insert(lines, ("layout: %s"):format(name))
+    table.insert(lines, "--------------------")
+    local sidebar_width = vim.g.SidebarWidth
+    if vim.tbl_contains(layout.sidebar, sidebar_width) then
+      table.insert(lines, ("sidebar: %d columns"):format(sidebar_width))
+    end
+    table.insert(lines, ("sidekick: %d columns"):format(layout.sidekick))
+    table.insert(lines, ("toggleterm: %d columns × %d rows"):format(layout.toggleterm.width, layout.toggleterm.height))
     vim.notify(table.concat(lines, "\n"), vim.log.levels.INFO, { title = "Layout Info" })
   end,
 })
@@ -60,4 +69,4 @@ vim.api.nvim_create_user_command("LayoutInfo", function()
   vim.api.nvim_exec_autocmds("User", { pattern = "LayoutInfo" })
 end, { desc = "Show the current columns and layout" })
 
-return layouts[name]
+return layout
