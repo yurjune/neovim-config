@@ -5,8 +5,6 @@ M.filetype = "sidebar"
 local layout = require("ui.layout")
 local tree = require("ui.sidebar.tree")
 local files = require("ui.sidebar.files")
-local SIDEBAR_WIDTHS = layout.sidebar
-local DEFAULT_WIDTH = SIDEBAR_WIDTHS[2]
 
 local SIDEBAR_MODE = {
   blank = "blank",
@@ -18,7 +16,7 @@ local SIDEBAR_NAME = {
 }
 local tree_options = files.default_options
 
-vim.g.SidebarWidth = vim.g.SidebarWidth or DEFAULT_WIDTH
+vim.g.SidebarWidth = vim.g.SidebarWidth or layout.sidebar[2]
 vim.g.SidebarMode = vim.g.SidebarMode or SIDEBAR_MODE.blank
 vim.g.SidebarOpen = vim.g.SidebarOpen == nil and 1 or vim.g.SidebarOpen
 
@@ -267,10 +265,10 @@ function M.setup()
 
   vim.keymap.set("n", "<leader>bb", M.toggle, { desc = "Toggle sidebar" })
 
-  for index, width in ipairs(SIDEBAR_WIDTHS) do
+  for index in ipairs(layout.sidebar) do
     vim.keymap.set("n", "<leader>b" .. index, function()
-      set_width(width)
-    end, { desc = ("Set sidebar width to %d"):format(width) })
+      set_width(layout.sidebar[index])
+    end, { desc = ("Select sidebar width preset %d"):format(index) })
   end
 
   vim.keymap.set("n", "<leader>pt", function()

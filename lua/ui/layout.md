@@ -6,13 +6,16 @@
 - Measure the column count with `vim.o.columns`
 - `:LayoutInfo` shows the column count, selected layout, configured Sidekick width, and configured ToggleTerm dimensions.
   When the saved sidebar width matches a preset in that layout, it also shows that width.
+- After changing the terminal font size, run `:LayoutApply` to select the layout for the new column count.
+  It keeps the sidebar preset index, resizes open sidebar, Sidekick, ToggleTerm, and Diffview file panels across tabs,
+  and uses the new sizes when those windows reopen.
 
 ## Layout ranges
 
 | Layout  | Column count |
 | ------- | ------------ |
 | compact | Up to `200`  |
-| medium  | `200 ~ 230`  |
+| medium  | `201 ~ 230`  |
 | wide    | Above `230`  |
 
 ## Conditions

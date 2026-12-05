@@ -13,12 +13,27 @@ return {
       direction = "float", -- 'vertical' | 'horizontal' | 'tab' | 'float'
       float_opts = {
         border = "curved",
-        width = layout.toggleterm.width,
-        height = layout.toggleterm.height,
+        width = function()
+          return layout.toggleterm.width
+        end,
+        height = function()
+          return layout.toggleterm.height
+        end,
       },
     })
 
     local Terminal = require("toggleterm.terminal").Terminal
+
+    vim.api.nvim_create_autocmd("User", {
+      pattern = "LayoutApplied",
+      callback = function()
+        for _, term in ipairs(require("toggleterm.terminal").get_all(true)) do
+          if term:is_open() and term:is_float() then
+            require("toggleterm.ui").update_float(term)
+          end
+        end
+      end,
+    })
 
     local function find_local_test_runner(name, file)
       local dir = vim.fs.dirname(vim.fs.normalize(file))

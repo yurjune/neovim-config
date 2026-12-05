@@ -28,18 +28,18 @@ local layouts = {
 }
 
 -- Measured column counts used to choose these ranges: layout.md
-local columns = vim.o.columns
-local name
-
-if columns <= 200 then
-  name = "compact"
-elseif columns <= 230 then
-  name = "medium"
-else
-  name = "wide"
+local function layout_name(columns)
+  if columns <= 200 then
+    return "compact"
+  elseif columns <= 230 then
+    return "medium"
+  end
+  return "wide"
 end
 
-local selected_layout = layouts[name]
+local name = layout_name(vim.o.columns)
+-- Consumers keep this table across layout changes.
+local selected_layout = vim.deepcopy(layouts[name])
 
 local function ghostty_font_size()
   -- show-config reads the config file, so window zoom is not reflected.
@@ -77,5 +77,34 @@ vim.api.nvim_create_autocmd("User", {
 vim.api.nvim_create_user_command("LayoutInfo", function()
   vim.api.nvim_exec_autocmds("User", { pattern = "LayoutInfo" })
 end, { desc = "Show the current columns and layout" })
+
+local function resize_layout_splits()
+  local widths = {
+    sidebar = vim.g.SidebarWidth,
+    [vim.g.sidekick_buf_filetype] = selected_layout.sidekick,
+    DiffviewFiles = selected_layout.sidebar[2],
+  }
+  for _, win in ipairs(vim.api.nvim_list_wins()) do
+    local width = widths[vim.bo[vim.api.nvim_win_get_buf(win)].filetype]
+    if width and vim.api.nvim_win_get_width(win) ~= width then
+      vim.api.nvim_win_set_width(win, width)
+    end
+  end
+end
+
+vim.api.nvim_create_user_command("LayoutApply", function()
+  local sidebar_index = vim.fn.index(selected_layout.sidebar, vim.g.SidebarWidth) + 1
+  name = layout_name(vim.o.columns)
+  for key, value in pairs(layouts[name]) do
+    selected_layout[key] = value
+  end
+  if sidebar_index > 0 then
+    vim.g.SidebarWidth = selected_layout.sidebar[sidebar_index]
+  end
+
+  resize_layout_splits()
+  vim.api.nvim_exec_autocmds("User", { pattern = "LayoutApplied" })
+  vim.cmd.LayoutInfo()
+end, { desc = "Apply the layout for the current column count" })
 
 return selected_layout

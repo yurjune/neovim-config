@@ -72,6 +72,16 @@ return {
   config = function(_, opts)
     require("sidekick").setup(opts)
 
+    vim.api.nvim_create_autocmd("User", {
+      pattern = "LayoutApplied",
+      callback = function()
+        require("sidekick.config").cli.win.split.width = layout.sidekick
+        for _, terminal in pairs(require("sidekick.cli.terminal").terminals) do
+          terminal.opts.split.width = layout.sidekick
+        end
+      end,
+    })
+
     -- Sidekick은 폭을 지정해 열면 equalalways가 적용되지 않으므로, 고정 폭을 유지하면서 나머지 창을 수동으로 균등화한다.
     vim.api.nvim_create_autocmd({ "BufWinEnter", "WinClosed" }, {
       desc = "Equalize editor windows when Sidekick opens or closes",
