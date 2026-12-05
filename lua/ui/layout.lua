@@ -39,7 +39,23 @@ else
   name = "wide"
 end
 
-local layout = layouts[name]
+local selected_layout = layouts[name]
+
+local function ghostty_font_size()
+  -- show-config reads the config file, so window zoom is not reflected.
+  local config = vim.system({ "ghostty", "+show-config" }, { text = true }):wait().stdout or ""
+  return config:match("\nfont%-size = ([^\n]+)") or config:match("^font%-size = ([^\n]+)") or "unknown"
+end
+
+local function layout_size_lines(layout, sidebar_width)
+  local lines = {}
+  if vim.tbl_contains(layout.sidebar, sidebar_width) then
+    table.insert(lines, ("sidebar: %d columns"):format(sidebar_width))
+  end
+  table.insert(lines, ("sidekick: %d columns"):format(layout.sidekick))
+  table.insert(lines, ("toggleterm: %d columns × %d rows"):format(layout.toggleterm.width, layout.toggleterm.height))
+  return lines
+end
 
 vim.api.nvim_create_autocmd("User", {
   pattern = "LayoutInfo",
@@ -47,20 +63,13 @@ vim.api.nvim_create_autocmd("User", {
   group = vim.api.nvim_create_augroup("layout-info", { clear = true }),
   callback = function()
     local lines = { ("vim.o.columns: %d"):format(vim.o.columns) }
-    -- show-config reads the config file, so window zoom is not reflected.
     if vim.g.ghostty then
-      local config = vim.system({ "ghostty", "+show-config" }, { text = true }):wait().stdout or ""
-      local font_size = config:match("\nfont%-size = ([^\n]+)") or config:match("^font%-size = ([^\n]+)")
-      table.insert(lines, ("font-size: %s"):format(font_size or "unknown"))
+      table.insert(lines, ("font-size: %s"):format(ghostty_font_size()))
     end
+
     table.insert(lines, ("layout: %s"):format(name))
     table.insert(lines, "--------------------")
-    local sidebar_width = vim.g.SidebarWidth
-    if vim.tbl_contains(layout.sidebar, sidebar_width) then
-      table.insert(lines, ("sidebar: %d columns"):format(sidebar_width))
-    end
-    table.insert(lines, ("sidekick: %d columns"):format(layout.sidekick))
-    table.insert(lines, ("toggleterm: %d columns × %d rows"):format(layout.toggleterm.width, layout.toggleterm.height))
+    vim.list_extend(lines, layout_size_lines(selected_layout, vim.g.SidebarWidth))
     vim.notify(table.concat(lines, "\n"), vim.log.levels.INFO, { title = "Layout Info" })
   end,
 })
@@ -69,4 +78,4 @@ vim.api.nvim_create_user_command("LayoutInfo", function()
   vim.api.nvim_exec_autocmds("User", { pattern = "LayoutInfo" })
 end, { desc = "Show the current columns and layout" })
 
-return layout
+return selected_layout
