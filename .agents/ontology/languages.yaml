@@ -69,7 +69,3 @@ dormant:
     tools: [checkstyle, google-java-format, yamllint]
     state: in ensure_installed, their config commented out
     note: No reason is recorded anywhere; confirm before re-enabling or uninstalling.
-  lsp:
-    tools: [copilot]
-    state: config file complete, its entry commented out in vim.lsp.enable
-    note: Written ahead of a need, not in use; lua/core/lsp.lua says so beside the entry.

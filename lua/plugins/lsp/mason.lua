@@ -49,6 +49,7 @@ return {
         "some-sass-language-server",
         "tailwindcss-language-server",
         -- etc
+        "copilot-language-server",
         "marksman",
         "sqls",
         "json-lsp",

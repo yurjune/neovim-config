@@ -16,7 +16,7 @@ local function sign_in(bufnr, client)
       if continue == 1 then
         client:exec_cmd(command, { bufnr = bufnr }, function(cmd_err, cmd_result)
           if cmd_err then
-            vim.notify(err.message, vim.log.levels.ERROR)
+            vim.notify(cmd_err.message, vim.log.levels.ERROR)
             return
           end
           if cmd_result.status == "OK" then
@@ -68,6 +68,20 @@ return {
     },
   },
   on_attach = function(client, bufnr)
+    local completion = vim.lsp.inline_completion
+    local filter = { bufnr = bufnr }
+    completion.enable(vim.bo[bufnr].filetype ~= "markdown", filter)
+
+    vim.keymap.set("n", "<leader>ic", function()
+      local enabled = not completion.is_enabled(filter)
+      completion.enable(enabled, filter)
+      vim.notify("Copilot completion " .. (enabled and "enabled" or "disabled"))
+    end, { buffer = bufnr, desc = "Toggle Copilot completion" })
+
+    vim.keymap.set("i", "<M-l>", function()
+      completion.get()
+    end, { buffer = bufnr, desc = "Accept Copilot suggestion" })
+
     vim.api.nvim_buf_create_user_command(bufnr, "LspCopilotSignIn", function()
       sign_in(bufnr, client)
     end, { desc = "Sign in Copilot with GitHub" })

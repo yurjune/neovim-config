@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[4]
 # Lua id -> Mason package name, for the ids that differ. Anything absent is
 # installed under its own name.
 ALIASES = {
+    "copilot": "copilot-language-server",
     "lua_ls": "lua-language-server",
     "ts_ls": "typescript-language-server",
     "svelte": "svelte-language-server",

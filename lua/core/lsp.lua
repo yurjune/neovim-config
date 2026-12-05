@@ -1,8 +1,7 @@
 vim.lsp.enable({
   "lua_ls",
   "ts_ls",
-  -- Configured ahead of a need that has not come; enable it when one does.
-  -- "copilot",
+  "copilot",
   "rust_analyzer",
   "emmet_ls",
   "svelte",
@@ -52,27 +51,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
     map("n", "K", vim.lsp.buf.hover, "Show documentation for what is under cursor")
     map("n", "<leader>rn", vim.lsp.buf.rename, "Smart rename")
     map({ "n", "v" }, "<leader>q", vim.lsp.buf.code_action, "Code actions")
-  end,
-})
-
--- Enable LLM-based inline completion
-vim.api.nvim_create_autocmd("LspAttach", {
-  group = lsp_group,
-  callback = function(ev)
-    local client = vim.lsp.get_client_by_id(ev.data.client_id)
-    local support_inline = client and client.server_capabilities.inlineCompletionProvider
-    local disabled = true
-    if not support_inline or disabled then
-      return
-    end
-
-    vim.lsp.inline_completion.enable()
-
-    local excluded_ft = { "markdown" }
-    local buf_ft = vim.bo[ev.buf].filetype
-    if vim.tbl_contains(excluded_ft, buf_ft) then
-      vim.lsp.inline_completion.enable(false)
-    end
   end,
 })
 
