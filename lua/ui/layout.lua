@@ -11,7 +11,7 @@ local layouts = {
   },
   medium = {
     sidebar = { 17, 34, 51, 68 },
-    sidekick = 52,
+    sidekick = 55,
     toggleterm = {
       width = 170,
       height = 32,
