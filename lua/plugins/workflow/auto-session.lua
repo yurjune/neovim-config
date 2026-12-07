@@ -46,8 +46,16 @@ return {
     end, { desc = "Save Session" })
 
     vim.keymap.set("n", "<leader>sd", function()
-      auto_session.delete_session()
-      vim.notify("Session deleted", vim.log.levels.INFO, { title = "Auto Session" })
+      local session_path = vim.v.this_session
+      local session_root = auto_session.get_root_dir(false)
+
+      if vim.fs.dirname(session_path) ~= session_root or vim.fn.filereadable(session_path) ~= 1 then
+        vim.notify("No active AutoSession session to delete", vim.log.levels.INFO, { title = "Auto Session" })
+        return
+      end
+
+      local session_name = require("auto-session.lib").get_session_display_name(vim.fs.basename(session_path))
+      auto_session.delete_session_file(session_path, session_name)
     end, { desc = "Delete Session" })
   end,
 }
