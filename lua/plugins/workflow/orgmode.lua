@@ -18,8 +18,6 @@ return {
     org_default_notes_file = "~/orgfiles/refile.org",
     org_todo_keywords = { "TODO", "NEXT", "WAITING", "|", "DONE", "CANCELLED" },
     org_log_into_drawer = "LOGBOOK",
-    org_agenda_skip_scheduled_if_done = true,
-    org_agenda_skip_deadline_if_done = true,
     org_startup_indented = true,
     org_startup_folded = "showeverything", -- overview | content | showeverything | inherit
     org_hide_emphasis_markers = true,
