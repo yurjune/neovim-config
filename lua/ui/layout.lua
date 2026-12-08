@@ -63,6 +63,9 @@ local function layout_size_lines(layout, sidebar_width)
   end
   table.insert(lines, ("sidekick: %d columns"):format(layout.sidekick))
   table.insert(lines, ("toggleterm: %d columns × %d rows"):format(layout.toggleterm.width, layout.toggleterm.height))
+  -- The main editor sits between the sidebar and sidekick, each split off by a 1-column separator.
+  local main_width = vim.o.columns - sidebar_width - layout.sidekick - 2
+  table.insert(lines, ("main: %d columns"):format(main_width))
   return lines
 end
 
