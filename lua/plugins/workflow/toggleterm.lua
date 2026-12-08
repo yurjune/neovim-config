@@ -6,9 +6,14 @@ return {
   version = "*",
   config = function()
     require("toggleterm").setup({
-      size = 22,
-      persist_size = true,
       persist_mode = false, -- if set to true (default) the previous terminal mode will be remembered
+      on_create = function(term)
+        -- smart-splits maps <M-hjkl> globally in terminal mode; leaving a float closes it,
+        -- so pass these keys through to the shell (e.g. tmux pane navigation) instead.
+        for _, key in ipairs({ "<M-h>", "<M-j>", "<M-k>", "<M-l>" }) do
+          vim.keymap.set("t", key, key, { buffer = term.bufnr })
+        end
+      end,
 
       direction = "float", -- 'vertical' | 'horizontal' | 'tab' | 'float'
       float_opts = {
