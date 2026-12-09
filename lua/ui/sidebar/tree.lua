@@ -160,6 +160,27 @@ function M.open_file(win, stay_in_tree)
   return true
 end
 
+function M.reveal_in_finder(win)
+  local state = states[vim.api.nvim_win_get_buf(win)]
+  if not state then
+    return
+  end
+
+  local path = state.snapshot.paths[vim.api.nvim_win_get_cursor(win)[1]]
+  if not path then
+    return
+  end
+
+  path = vim.fs.normalize(vim.fs.joinpath(state.snapshot.cwd, path))
+  vim.system({ "open", "-R", path }, {}, function(result)
+    if result.code ~= 0 then
+      vim.schedule(function()
+        vim.notify("Could not reveal in Finder: " .. (result.stderr or ""), vim.log.levels.WARN, { title = "Sidebar" })
+      end)
+    end
+  end)
+end
+
 function M.navigate_file(win, direction)
   if not win or not vim.api.nvim_win_is_valid(win) then
     return
@@ -260,6 +281,13 @@ function M.setup(opts)
       end, {
         buffer = args.buf,
         desc = "Open tree file and stay in tree",
+      })
+
+      vim.keymap.set("n", "gf", function()
+        M.reveal_in_finder(vim.api.nvim_get_current_win())
+      end, {
+        buffer = args.buf,
+        desc = "Reveal tree entry in Finder",
       })
 
       vim.keymap.set("n", "<Esc>", opts.close, {

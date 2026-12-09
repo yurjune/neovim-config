@@ -27,6 +27,7 @@ tree is.
 `<CR>` opens the selected file in the tree's saved target window and moves focus there. `<Tab>` opens it in that window
 while keeping focus in the tree. `<Esc>` returns to the target window and switches back to blank mode. If the saved
 target window has been closed, opening a file is cancelled with a warning rather than choosing a different window.
+`gf` reveals the entry under the cursor, file or directory, in Finder with `open -R`.
 
 `g1` / `g2` open the previous / next file in tree order, skipping directories and missing files without wrapping at
 either end. In an editor window, navigation starts from the current file; in the tree, it starts from the cursor and
