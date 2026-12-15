@@ -74,7 +74,6 @@ return {
       bg = vim.g.colors.brown,
     })
     vim.api.nvim_set_hl(0, "RenderMarkdownCodeInline", {
-      fg = vim.g.colors.pink,
       bg = vim.g.colors.brown,
     })
     -- vim.api.nvim_set_hl(0, "RenderMarkdownBullet", {

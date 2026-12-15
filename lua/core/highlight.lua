@@ -39,6 +39,9 @@ vim.api.nvim_create_autocmd("ColorScheme", {
     vim.api.nvim_set_hl(0, "Folded", {
       bg = vim.g.colors_transparent.visual,
     })
+    vim.api.nvim_set_hl(0, "@markup.raw.markdown_inline", {
+      fg = vim.g.colors.pink,
+    })
   end,
 })
 
