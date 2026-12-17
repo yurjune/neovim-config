@@ -3,6 +3,12 @@ vim.g.mapleader = " " -- bind spacebar to leader key
 -- Disable legacy SQL omnifunc mappings that override insert-mode arrow keys.
 vim.g.omni_sql_no_default_maps = 1
 
+-- No remote plugins are used, so skip the language providers and their health checks.
+vim.g.loaded_node_provider = 0
+vim.g.loaded_python3_provider = 0
+vim.g.loaded_ruby_provider = 0
+vim.g.loaded_perl_provider = 0
+
 vim.g.colors = {
   white = "#ffffff",
   bg = "#282c34",
