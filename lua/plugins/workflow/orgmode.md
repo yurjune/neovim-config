@@ -69,7 +69,7 @@
 
 | 키 입력       | 템플릿  | 새 항목                                      | 저장 파일                |
 | ------------- | ------- | -------------------------------------------- | ------------------------ |
-| `<leader>oct` | Task    | `TODO` 제목과 작성 날짜                      | `~/orgfiles/todo.org`    |
+| `<leader>oct` | Task    | `TODO` 제목과 오늘 예정일                    | `~/orgfiles/todo.org`    |
 | `<leader>ocn` | Note    | 메모 제목과 작성 일시                        | `~/orgfiles/refile.org`  |
 | `<leader>ocj` | Journal | 오늘 날짜 아래에 현재 시각으로 시작하는 일지 | `~/orgfiles/journal.org` |
 

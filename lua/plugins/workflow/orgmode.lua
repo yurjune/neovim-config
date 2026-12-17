@@ -21,10 +21,12 @@ return {
     org_startup_indented = true,
     org_startup_folded = "showeverything", -- overview | content | showeverything | inherit
     org_hide_emphasis_markers = true,
+    -- %t <날짜>  agenda에 표시
+    -- %u [날짜]  기록용, agenda에 안 뜸
     org_capture_templates = {
       t = {
         description = "Task",
-        template = "* TODO %?\n  %u",
+        template = "* TODO %?\n  SCHEDULED: %t",
         target = "~/orgfiles/todo.org",
       },
       n = {
