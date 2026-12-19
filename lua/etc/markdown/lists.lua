@@ -78,6 +78,29 @@ function M.promote()
   shift("BulletPromote", promote_distance(vim.fn.line(".")))
 end
 
+local saved_shiftwidth
+
+function M.restore_shiftwidth()
+  if saved_shiftwidth then
+    vim.bo.shiftwidth = saved_shiftwidth
+    saved_shiftwidth = nil
+  end
+end
+
+-- For an <expr> mapping of bullets.vim's newline. After an item ending in ":" bullets.vim nests the new item with one
+-- 'shiftwidth' step, so that step is set to the item's content offset until the newline has run.
+function M.newline()
+  local keys = "<Plug>(bullets-newline)"
+  local line = vim.api.nvim_get_current_line()
+  local item = parse_item(line)
+  if item and (line:match(":$") or line:match("：$")) then
+    saved_shiftwidth = vim.bo.shiftwidth
+    vim.bo.shiftwidth = item.content - item.indent
+    keys = keys .. "<Cmd>lua require('etc.markdown.lists').restore_shiftwidth()<CR>"
+  end
+  return vim.keycode(keys)
+end
+
 -- A selection moves as one block by the distance its first line needs, which keeps nested children in place.
 function M.demote_visual()
   shift("'<,'>BulletDemoteVisual", demote_distance(vim.fn.line("'<")))

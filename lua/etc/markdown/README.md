@@ -16,7 +16,7 @@ The [Markdown ftplugin](../../../after/ftplugin/markdown.lua) sets indentation a
 
 - Bullets appear in `heading.lua` only as the other end of a heading conversion — list editing of its own, such as
   checkboxes or renumbering, belongs in a new module.
-- `lists.lua` wraps bullets.vim's demote and promote, so the
+- `lists.lua` wraps bullets.vim's demote, promote and newline after a line ending in a colon, so the
   [bullets spec](../../plugins/markdown/bullets.lua) loads it through its key mappings instead of `init.lua`. See the
   [Markdown list tests](../../../tests/markdown_lists_spec.lua).
 - The emphasis keymaps use the Markdown and Markdown inline Tree-sitter parsers to identify existing spans and

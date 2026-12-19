@@ -62,6 +62,29 @@ describe("Markdown list nesting", function()
     assert.same({ "  - one" }, run({ "- one" }, 1, lists.demote))
   end)
 
+  describe("newline after an item ending in a colon", function()
+    local function enter(lines)
+      vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+      vim.keymap.set("i", "<CR>", lists.newline, { buffer = buf, expr = true, remap = true, replace_keycodes = false })
+      vim.api.nvim_win_set_cursor(0, { #lines, 0 })
+      vim.api.nvim_feedkeys(vim.keycode("A<CR>new<Esc>"), "xt", false)
+      return vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+    end
+
+    it("nests the new item at a numbered item's content column", function()
+      assert.same({ "1. one:", "   - new" }, enter({ "1. one:" }))
+    end)
+
+    it("nests after a full-width colon", function()
+      assert.same({ "10. one：", "    - new" }, enter({ "10. one：" }))
+    end)
+
+    it("restores shiftwidth afterwards", function()
+      enter({ "1. one:" })
+      assert.equal(2, vim.bo.shiftwidth)
+    end)
+  end)
+
   it("moves a selected subtree as one block", function()
     local lines = { "1. one", "2. two", "   - child" }
     local expected = { "1. one", "   - two", "      - child" }
