@@ -1,4 +1,4 @@
--- Demote and promote list items to CommonMark nesting columns.
+-- List item editing: checkboxes, and demote/promote to CommonMark nesting columns.
 -- bullets.vim shifts by 'shiftwidth', which leaves a child of "1. " at 2 spaces, short of the 3 that CommonMark
 -- needs. These wrappers set 'shiftwidth' to the exact distance for one shift, so bullets.vim still converts the
 -- marker but lands the item on the right column.
@@ -67,6 +67,30 @@ local function shift(cmd, distance)
   if not ok then
     error(err, 0)
   end
+end
+
+-- Turns the current line into a checkbox item; an existing checkbox is left alone (bullets.vim toggles it).
+-- A list item, bulleted or numbered, gets "[ ] " at its content column; any other line becomes a new "- [ ] " item.
+function M.create_checkbox()
+  local line = vim.api.nvim_get_current_line()
+  local item = parse_item(line)
+  if not item then
+    local indent, text = line:match("^(%s*)(.*)$")
+    vim.api.nvim_set_current_line(indent .. "- [ ] " .. text)
+    return
+  end
+
+  local text = line:sub(item.content + 1)
+  local markers = (vim.g.bullets_checkbox_markers or " .oOX"):gsub("[%%%]%^%-]", "%%%0")
+  local checkbox = "^%[[" .. markers .. "xX]?%]"
+  if text:match(checkbox .. "%s") or text:match(checkbox .. "$") then
+    return
+  end
+
+  -- An empty item such as "1." has no space before its content column yet.
+  local head = line:sub(1, item.content)
+  head = head .. string.rep(" ", item.content - #head)
+  vim.api.nvim_set_current_line(head .. "[ ] " .. text)
 end
 
 -- bullets.vim keeps the cursor on the same character, so these serve insert mode as well.

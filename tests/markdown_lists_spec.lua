@@ -85,6 +85,32 @@ describe("Markdown list nesting", function()
     end)
   end)
 
+  describe("create checkbox", function()
+    local function checkbox(line)
+      return run({ line }, 1, lists.create_checkbox)[1]
+    end
+
+    it("adds a checkbox after a dash marker", function()
+      assert.equal("  - [ ] task", checkbox("  - task"))
+    end)
+
+    it("adds a checkbox after a numbered marker", function()
+      assert.equal("1. [ ] task", checkbox("1. task"))
+    end)
+
+    it("adds a checkbox to an empty numbered item", function()
+      assert.equal("1. [ ] ", checkbox("1."))
+    end)
+
+    it("leaves an existing checkbox alone", function()
+      assert.equal("2. [x] done", checkbox("2. [x] done"))
+    end)
+
+    it("turns a plain line into a checkbox item", function()
+      assert.equal("  - [ ] task", checkbox("  task"))
+    end)
+  end)
+
   it("moves a selected subtree as one block", function()
     local lines = { "1. one", "2. two", "   - child" }
     local expected = { "1. one", "   - two", "      - child" }
