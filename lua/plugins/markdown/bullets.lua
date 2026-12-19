@@ -35,6 +35,24 @@ return {
     { "<leader>bt", "<Plug>(bullets-toggle-checkbox)", mode = "n", desc = "toggle checkbox" },
     { "<leader>br", "<Plug>(bullets-renumber)", mode = { "n", "v" }, desc = "renumber bullets" },
   },
+  init = function()
+    -- bullets.vim reads its mappings when it is sourced, so they must be set before it loads.
+    -- They override its default demote/promote keys with CommonMark-aware nesting (etc.markdown.lists).
+    local function call(fn)
+      return ("<Cmd>lua require('etc.markdown.lists').%s()<CR>"):format(fn)
+    end
+    local function call_visual(fn)
+      return (":<C-u>lua require('etc.markdown.lists').%s()<CR>"):format(fn)
+    end
+    vim.g.bullets_custom_mappings = {
+      { "inoremap", "<C-t>", call("demote") },
+      { "nnoremap", ">>", call("demote") },
+      { "vnoremap", ">", call_visual("demote_visual") },
+      { "inoremap", "<C-d>", call("promote") },
+      { "nnoremap", "<<", call("promote") },
+      { "vnoremap", "<", call_visual("promote_visual") },
+    }
+  end,
   config = function()
     vim.g.bullets_enabled_file_types = {
       "markdown",

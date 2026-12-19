@@ -1,0 +1,70 @@
+local assert = require("luassert")
+
+vim.opt.runtimepath:prepend(vim.fn.stdpath("data") .. "/lazy/bullets.vim")
+vim.g.bullets_outline_levels = { "num", "std-" }
+vim.g.bullets_renumber_on_change = 0
+vim.cmd("runtime plugin/bullets.vim")
+local lists = require("etc.markdown.lists")
+
+describe("Markdown list nesting", function()
+  local buf
+
+  before_each(function()
+    buf = vim.api.nvim_create_buf(false, true)
+    vim.api.nvim_set_current_buf(buf)
+    vim.bo[buf].expandtab = true
+    vim.bo[buf].shiftwidth = 2
+  end)
+
+  after_each(function()
+    vim.api.nvim_buf_delete(buf, { force = true })
+  end)
+
+  local function run(lines, row, fn)
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+    vim.api.nvim_win_set_cursor(0, { row, 0 })
+    fn()
+    return vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+  end
+
+  local function run_visual(lines, first, last, fn)
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+    vim.api.nvim_buf_set_mark(buf, "<", first, 0, {})
+    vim.api.nvim_buf_set_mark(buf, ">", last, 0, {})
+    vim.fn.visualmode(1)
+    vim.cmd("normal! " .. first .. "GV" .. last .. "G\27")
+    fn()
+    return vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+  end
+
+  it("nests under a numbered item at its content column", function()
+    assert.same({ "1. one", "   - two" }, run({ "1. one", "2. two" }, 2, lists.demote))
+  end)
+
+  it("nests under a two-digit numbered item at its content column", function()
+    assert.same({ "10. one", "    - two" }, run({ "10. one", "11. two" }, 2, lists.demote))
+  end)
+
+  it("keeps two spaces under a dash item", function()
+    assert.same({ "- one", "  - two" }, run({ "- one", "- two" }, 2, lists.demote))
+  end)
+
+  it("nests a second level under the first child's content", function()
+    local lines = { "1. one", "   - two", "   - three" }
+    assert.same({ "1. one", "   - two", "     - three" }, run(lines, 3, lists.demote))
+  end)
+
+  it("promotes a child of a numbered item back to the next number", function()
+    assert.same({ "1. one", "2. two" }, run({ "1. one", "   - two" }, 2, lists.promote))
+  end)
+
+  it("falls back to shiftwidth when there is no sibling above", function()
+    assert.same({ "  - one" }, run({ "- one" }, 1, lists.demote))
+  end)
+
+  it("moves a selected subtree as one block", function()
+    local lines = { "1. one", "2. two", "   - child" }
+    local expected = { "1. one", "   - two", "      - child" }
+    assert.same(expected, run_visual(lines, 2, 3, lists.demote_visual))
+  end)
+end)

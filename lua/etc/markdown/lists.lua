@@ -1,0 +1,90 @@
+-- Demote and promote list items to CommonMark nesting columns.
+-- bullets.vim shifts by 'shiftwidth', which leaves a child of "1. " at 2 spaces, short of the 3 that CommonMark
+-- needs. These wrappers set 'shiftwidth' to the exact distance for one shift, so bullets.vim still converts the
+-- marker but lands the item on the right column.
+local M = {}
+
+-- Returns the item's indent and the column where its content starts, or nil when the line is not a list item.
+local function parse_item(line)
+  local indent, marker, rest = line:match("^(%s*)([-+*])(.*)$")
+  if not indent then
+    indent, marker, rest = line:match("^(%s*)(%d+[.)])(.*)$")
+  end
+  if not indent or not (rest == "" or rest:match("^%s")) then
+    return nil
+  end
+
+  -- CommonMark: an item with no text or 5+ spaces after the marker has its content one space after the marker.
+  local spacing = #rest:match("^%s*")
+  if spacing == #rest or spacing > 4 then
+    spacing = 1
+  end
+  return { indent = #indent, content = #indent + #marker + spacing }
+end
+
+-- Walks up from the line above lnum to the nearest item that is not nested deeper than max_indent.
+local function nearest_item(lnum, max_indent)
+  for l = lnum - 1, 1, -1 do
+    local line = vim.fn.getline(l)
+    local item = parse_item(line)
+    if item and item.indent <= max_indent then
+      return item
+    end
+    if not item and line:match("^%S") then
+      return nil -- a top-level paragraph ends the list
+    end
+  end
+end
+
+-- Distance to the content column of the previous sibling: the column that nests lnum under it.
+local function demote_distance(lnum)
+  local indent = vim.fn.indent(lnum)
+  local sibling = nearest_item(lnum, indent)
+  if sibling and sibling.indent == indent then
+    return sibling.content - indent
+  end
+end
+
+-- Distance back to the parent's indent: the column that makes lnum the parent's sibling.
+local function promote_distance(lnum)
+  local indent = vim.fn.indent(lnum)
+  local parent = indent > 0 and nearest_item(lnum, indent - 1)
+  if parent then
+    return indent - parent.indent
+  end
+end
+
+-- Runs a bullets.vim command with 'shiftwidth' set to distance; nil keeps the plain shiftwidth step.
+local function shift(cmd, distance)
+  if not distance or distance <= 0 then
+    vim.cmd(cmd)
+    return
+  end
+  local shiftwidth = vim.bo.shiftwidth
+  vim.bo.shiftwidth = distance
+  local ok, err = pcall(vim.cmd, cmd)
+  vim.bo.shiftwidth = shiftwidth
+  if not ok then
+    error(err, 0)
+  end
+end
+
+-- bullets.vim keeps the cursor on the same character, so these serve insert mode as well.
+function M.demote()
+  shift("BulletDemote", demote_distance(vim.fn.line(".")))
+end
+
+function M.promote()
+  shift("BulletPromote", promote_distance(vim.fn.line(".")))
+end
+
+-- A selection moves as one block by the distance its first line needs, which keeps nested children in place.
+function M.demote_visual()
+  shift("'<,'>BulletDemoteVisual", demote_distance(vim.fn.line("'<")))
+end
+
+function M.promote_visual()
+  shift("'<,'>BulletPromoteVisual", promote_distance(vim.fn.line("'<")))
+end
+
+return M
