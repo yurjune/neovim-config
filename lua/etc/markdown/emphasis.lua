@@ -53,16 +53,35 @@ local function add_surround(char, count)
   vim.cmd(("normal! %dl"):format(count))
 end
 
-local function bold_keys(buf, first_row, last_row)
+-- Toggles bold on the keys of "key: value" lines: unbolds them when every key is already bold, otherwise bolds the rest.
+local function toggle_bold_keys(buf, first_row, last_row)
   local lines = vim.api.nvim_buf_get_lines(buf, first_row - 1, last_row, false)
+  local entries = {}
+  local all_bold = true
 
   for index, line in ipairs(lines) do
     local prefix = line:match("^%s*[-+*]%s+") or line:match("^%s*%d+[.)]%s+") or line:match("^%s*")
     local content = line:sub(#prefix + 1)
     local key, separator, value = content:match("^([^:]-[^%s:])(%s*:%s*)(%S.*)$")
-    if key and not key:match("^%*%*.*%*%*$") then
-      lines[index] = prefix .. "**" .. key .. "**" .. separator .. value
+    if key then
+      local inner = key:match("^%*%*(.+)%*%*$")
+      entries[index] = { prefix = prefix, key = key, inner = inner, rest = separator .. value }
+      all_bold = all_bold and inner ~= nil
     end
+  end
+
+  if next(entries) == nil then
+    return
+  end
+
+  for index, entry in pairs(entries) do
+    local key = entry.key
+    if all_bold then
+      key = entry.inner
+    elseif not entry.inner then
+      key = "**" .. key .. "**"
+    end
+    lines[index] = entry.prefix .. key .. entry.rest
   end
 
   vim.api.nvim_buf_set_lines(buf, first_row - 1, last_row, false, lines)
@@ -138,16 +157,16 @@ function M.setup(buf)
 
   map("n", "<leader>mk", function()
     local row = vim.fn.line(".")
-    bold_keys(buf, row, row)
-  end, { desc = "Bold key on current line" })
+    toggle_bold_keys(buf, row, row)
+  end, { desc = "Toggle bold key on current line" })
 
   map("v", "<leader>mk", function()
     -- Apply to every line touched by the visual selection.
     local first_row = math.min(vim.fn.getpos("v")[2], vim.fn.line("."))
     local last_row = math.max(vim.fn.getpos("v")[2], vim.fn.line("."))
     vim.cmd.normal({ args = { vim.keycode("<Esc>") }, bang = true })
-    bold_keys(buf, first_row, last_row)
-  end, { desc = "Bold keys in selected key-value lines" })
+    toggle_bold_keys(buf, first_row, last_row)
+  end, { desc = "Toggle bold keys in selected key-value lines" })
 end
 
 return M

@@ -86,4 +86,32 @@ describe("Markdown emphasis keymaps", function()
     local actual = toggle("c", { "``one ` two``" }, 3)
     assert.same({ "one ` two" }, actual)
   end)
+
+  describe("bold keys", function()
+    local function toggle_lines(lines)
+      vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+      vim.api.nvim_win_set_cursor(0, { 1, 0 })
+      local keys = #lines > 1 and ("V%dj<leader>mk"):format(#lines - 1) or "<leader>mk"
+      vim.cmd.normal({ args = { vim.keycode(keys) } })
+      return vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+    end
+
+    it("bolds the key of a list item", function()
+      assert.same({ "- **name**: value" }, toggle_lines({ "- name: value" }))
+    end)
+
+    it("unbolds a key that is already bold", function()
+      assert.same({ "1. name: value" }, toggle_lines({ "1. **name**: value" }))
+    end)
+
+    it("bolds every selected key when some are plain", function()
+      local lines = { "- **one**: a", "- two: b", "- no key" }
+      assert.same({ "- **one**: a", "- **two**: b", "- no key" }, toggle_lines(lines))
+    end)
+
+    it("unbolds every selected key when all are bold", function()
+      local lines = { "- **one**: a", "- **two**: b" }
+      assert.same({ "- one: a", "- two: b" }, toggle_lines(lines))
+    end)
+  end)
 end)
